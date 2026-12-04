@@ -1,0 +1,33 @@
+name: Update public race catalog
+
+on:
+  # Every Monday 05:17 Asia/Taipei (Sunday 21:17 UTC).
+  schedule:
+    - cron: '17 21 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-race-catalog
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Test parser, history retention and isolated data publishing
+        run: node --test tests/catalog-update.test.mjs
+      - name: Refresh public data only
+        run: node scripts/catalog/publish.mjs
+
+# Upload PaceLab as the repository root. This workflow never deploys the app,
+# authenticates to Firebase, accesses user records or needs Firebase secrets.
